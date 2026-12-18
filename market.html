@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Stock Market — Stocker{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem;">
+  <div>
+    <h1 style="margin: 0;">Stock Market</h1>
+    <p class="text-muted" style="margin: 0.25rem 0 0 0;">
+      Available Cash: <strong>${{ "{:,.2f}".format(cash_balance) }}</strong>
+    </p>
+  </div>
+  <a class="btn btn-secondary" href="{{ url_for('dashboard') }}">Back to Portfolio</a>
+</div>
+
+<section class="card">
+  <form method="get" action="{{ url_for('market') }}" style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-end;">
+    <div style="flex: 2; min-width: 220px;">
+      <label for="q">Search Symbol or Company</label>
+      <input id="q" name="q" type="text" value="{{ query }}" placeholder="e.g. AAPL, NVIDIA, Tech">
+    </div>
+    <div style="flex: 1; min-width: 180px;">
+      <label for="sector">Sector</label>
+      <select id="sector" name="sector">
+        <option value="">All Sectors</option>
+        {% for sec in sectors %}
+          <option value="{{ sec }}" {% if sector_filter == sec %}selected{% endif %}>{{ sec }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div style="display: flex; gap: 0.5rem;">
+      <button type="submit" class="btn">Filter</button>
+      <a href="{{ url_for('market') }}" class="btn btn-secondary">Reset</a>
+    </div>
+  </form>
+</section>
+
+<section class="card">
+  {% if stocks %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Symbol</th>
+            <th>Company Name</th>
+            <th>Sector</th>
+            <th>Current Price</th>
+            <th>Day Change</th>
+            <th>Trade</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for stock in stocks %}
+            <tr>
+              <td><strong>{{ stock.symbol }}</strong></td>
+              <td>{{ stock.company_name }}</td>
+              <td>{{ stock.sector }}</td>
+              <td><strong>${{ "{:,.2f}".format(stock.current_price|default(0)) }}</strong></td>
+              <td class="{% if (stock.day_change_pct|default(0)) >= 0 %}text-pos{% else %}text-neg{% endif %}">
+                {{ "{:+.2f}".format(stock.day_change_pct|default(0)) }}%
+              </td>
+              <td>
+                <a class="btn btn-sm" href="{{ url_for('stock_detail', symbol=stock.symbol) }}">Buy / Sell</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="text-muted">
+      No matching active stocks found. If this is a fresh deployment, run <code>flask seed-stocks</code> on your EC2 server.
+    </p>
+  {% endif %}
+</section>
+{% endblock %}

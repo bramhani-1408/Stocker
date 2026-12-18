@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Stocker — AWS Cloud Application Project Guide</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 16mm 14mm 16mm 14mm;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #0f172a;
+      line-height: 1.48;
+      font-size: 10pt;
+      margin: 0;
+    }
+    .cover {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #ffffff;
+      padding: 28px 26px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+    }
+    .cover h1 { margin: 0 0 6px 0; font-size: 22pt; letter-spacing: -0.01em; }
+    .cover .subtitle { font-size: 11pt; color: #cbd5e1; margin: 0 0 12px 0; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .badge {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 8.5pt;
+      font-weight: 600;
+    }
+    h2 {
+      color: #1e3a8a;
+      border-bottom: 2px solid #cbd5e1;
+      padding-bottom: 4px;
+      margin-top: 20px;
+      margin-bottom: 10px;
+      font-size: 13.5pt;
+      page-break-after: avoid;
+    }
+    h3 {
+      color: #0f172a;
+      margin-top: 14px;
+      margin-bottom: 6px;
+      font-size: 11pt;
+      page-break-after: avoid;
+    }
+    p { margin: 6px 0 8px 0; }
+    ul, ol { margin: 5px 0 10px 0; padding-left: 20px; }
+    li { margin-bottom: 4px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 14px 0;
+      font-size: 8.8pt;
+      page-break-inside: auto;
+    }
+    tr { page-break-inside: avoid; }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 6px 7px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #f1f5f9; color: #0f172a; font-weight: 700; }
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      background: #f1f5f9;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-size: 8.7pt;
+    }
+    pre {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 8.2pt;
+      line-height: 1.4;
+      white-space: pre-wrap;
+      word-break: break-word;
+      page-break-inside: avoid;
+      margin: 8px 0 12px 0;
+    }
+    .callout {
+      border-left: 4px solid #2563eb;
+      background: #eff6ff;
+      padding: 9px 12px;
+      border-radius: 0 6px 6px 0;
+      margin: 10px 0;
+      page-break-inside: avoid;
+    }
+    .callout-warn {
+      border-left-color: #d97706;
+      background: #fffbeb;
+    }
+    .callout-title { font-weight: 700; margin-bottom: 3px; display: block; }
+    .milestone-header {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 5px solid #1e3a8a;
+      padding: 8px 12px;
+      border-radius: 6px;
+      margin-top: 18px;
+      margin-bottom: 10px;
+      page-break-after: avoid;
+    }
+    .milestone-header h2 { border: none; margin: 0; padding: 0; font-size: 13pt; }
+    .checklist { list-style: none; padding-left: 4px; }
+    .checklist li::before { content: "[ ] "; font-family: Consolas, monospace; font-weight: 700; color: #1e3a8a; }
+    .diagram-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px;
+      background: #ffffff;
+      text-align: center;
+      margin: 10px 0 14px 0;
+      page-break-inside: avoid;
+    }
+    .page-break { page-break-before: always; }
+  </style>
+</head>
+<body>
+
+  <div class="cover">
+    <h1>Stocker — AWS Cloud Stock Trading Platform</h1>
+    <p class="subtitle">Complete Student Implementation, Architecture &amp; Deployment Guide</p>
+    <div class="badge-row">
+      <span class="badge">Python + Flask</span>
+      <span class="badge">Amazon EC2 (HTTPS)</span>
+      <span class="badge">Amazon DynamoDB</span>
+      <span class="badge">Amazon SNS</span>
+      <span class="badge">AWS IAM</span>
+      <span class="badge">Boto3</span>
+      <span class="badge">Region: us-east-1</span>
+    </div>
+  </div>
+
+  <h2>1. Project Overview, Problem Statement &amp; Objectives</h2>
+
+  <h3>Problem Statement</h3>
+  <p>
+    Many new investors find stock trading tools hard to use, slow, or unclear about how their money and orders are handled.
+    Small teams also struggle to run a trading platform that stays available and keeps user data safe without managing their
+    own database servers. Users want instant confirmation when an account is created or a trade is made, and a clear view
+    of what they own.
+  </p>
+  <p>
+    <strong>Goal:</strong> Build <strong>Stocker</strong>, a Flask web application on <strong>Amazon EC2</strong> served over
+    <strong>HTTPS</strong> that uses <strong>Boto3</strong> to integrate with <strong>Amazon DynamoDB</strong> for data,
+    <strong>Amazon SNS</strong> for email alerts, and an <strong>AWS IAM Role</strong> for least-privilege access so traders
+    can buy, sell, and track stocks reliably.
+  </p>
+
+  <h3>Key Objectives &amp; Targeted Skills</h3>
+  <ul>
+    <li><strong>Core Cloud Services:</strong> Understand the role of EC2, DynamoDB, SNS, IAM, and Boto3 and how they collaborate in a web application.</li>
+    <li><strong>Serverless Data Persistence:</strong> Design DynamoDB tables, composite keys, paginated queries, and atomic transactions (<code>TransactWriteItems</code>).</li>
+    <li><strong>Event Notifications:</strong> Integrate Amazon SNS with subscription confirmation awareness and per-user message attribute filtering.</li>
+    <li><strong>Cloud Security:</strong> Authenticate EC2 to AWS using an IAM Instance Profile (zero hardcoded keys), protect user passwords with Werkzeug hashing, enforce CSRF protection, and serve traffic over HTTPS.</li>
+    <li><strong>Cloud Deployment:</strong> Publish source code to GitHub and deploy Flask with Gunicorn, <code>systemd</code>, and Nginx on EC2.</li>
+  </ul>
+
+  <h3>Requirement-to-Feature &amp; AWS Service Mapping</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Requirement</th>
+        <th>Implemented Feature in Stocker</th>
+        <th>AWS Service / Technology</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Account registration &amp; secure login</td>
+        <td><code>/register</code>, <code>/login</code>, <code>/logout</code>, <code>/account</code> with Werkzeug password hashing &amp; CSRF tokens</td>
+        <td>Amazon DynamoDB (<code>StockerUsers</code>) + Flask Sessions</td>
+      </tr>
+      <tr>
+        <td>Instant account &amp; trade email alerts</td>
+        <td>Non-sensitive event publish on registration, deposit, buy, and sell; opt-in per-user SNS email subscription</td>
+        <td>Amazon SNS (<code>stocker-alerts</code>) via Boto3</td>
+      </tr>
+      <tr>
+        <td>Reliable buying, selling &amp; balance integrity</td>
+        <td>Atomic <code>TransactWriteItems</code> across user cash, holdings, and transactions with optimistic share checks</td>
+        <td>Amazon DynamoDB (<code>StockerUsers</code>, <code>StockerHoldings</code>, <code>StockerTransactions</code>)</td>
+      </tr>
+      <tr>
+        <td>Clear view of owned stocks &amp; P&amp;L</td>
+        <td>Portfolio Dashboard (<code>/dashboard</code>), Stock Market search (<code>/market</code>), Paginated History (<code>/transactions</code>)</td>
+        <td>Amazon DynamoDB + Server-rendered Jinja2 HTML/CSS</td>
+      </tr>
+      <tr>
+        <td>Stock catalog administration</td>
+        <td>Admin Console (<code>/admin</code>) + secure CLI commands <code>flask seed-stocks</code> and <code>flask create-admin</code></td>
+        <td>Amazon DynamoDB (<code>StockerStocks</code>) + Flask CLI</td>
+      </tr>
+      <tr>
+        <td>No hardcoded credentials on server</td>
+        <td>IAM Role attached to EC2 instance profile with least-privilege JSON policy</td>
+        <td>AWS IAM (<code>StockerEC2Role</code>) + EC2 Metadata Service</td>
+      </tr>
+      <tr>
+        <td>Served over HTTPS from any browser</td>
+        <td>Nginx reverse proxy on port 443 forwarding to Gunicorn on <code>127.0.0.1:5000</code> with <code>ProxyFix</code></td>
+        <td>Amazon EC2 + Nginx TLS + Gunicorn + systemd</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Assumptions, Technical Limitations &amp; Cost Awareness</h3>
+  <ul>
+    <li><strong>Virtual Trading Simulation:</strong> Stocker uses simulated virtual USD (default starting cash: <code>$10,000.00</code>) and sample stock prices stored in <code>StockerStocks</code>. No real brokerage API or real money is involved.</li>
+    <li><strong>HTTPS on IP-Only Student Labs vs. Custom Domains:</strong> Browsers do not allow Let's Encrypt certificates for bare EC2 public IP addresses. Milestone 4B configures Nginx HTTPS using a self-signed TLS certificate so traffic is encrypted over HTTPS immediately (students click "Proceed" once on the browser self-signed warning), and also documents Certbot/ALB for custom domains.</li>
+    <li><strong>Amazon SNS Email Delivery Behavior:</strong> A successful <code>sns:Publish</code> call returns a <code>MessageId</code> confirming AWS accepted the message—not that the email arrived in an inbox. Subscribers must click <strong>Confirm subscription</strong> in the AWS confirmation email first. Stocker omits passwords and sensitive account balances from SNS messages and attaches a <code>user_id</code> filter policy for per-user subscriptions.</li>
+    <li><strong>DynamoDB Transaction Limit:</strong> DynamoDB <code>TransactWriteItems</code> supports up to 100 actions per transaction; Stocker uses 2–3 items per trade/deposit, well within limits.</li>
+    <li><strong>Cost Notice (Never Free-Guaranteed):</strong> EC2 (<code>t2.micro</code>/<code>t3.micro</code>), EBS storage, DynamoDB On-Demand reads/writes, and SNS emails are billed per AWS pricing (many accounts qualify for AWS Free Tier within monthly limits, but usage beyond Free Tier or running EC2 indefinitely incurs charges). Always complete <strong>Milestone 6 Cleanup</strong> when finished.</li>
+  </ul>
+
+  <h2>2. Architecture, Request Flow &amp; Logical Database Design</h2>
+
+  <div class="diagram-box">
+    <svg width="680" height="235" viewBox="0 0 680 235" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Stocker AWS Architecture Diagram">
+      <rect x="8" y="8" width="664" height="219" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+      <!-- Trader Browser -->
+      <rect x="22" y="75" width="115" height="75" rx="8" fill="#ffffff" stroke="#1e3a8a" stroke-width="2"/>
+      <text x="79" y="103" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f172a">Trader Browser</text>
+      <text x="79" y="121" text-anchor="middle" font-size="9" fill="#475569">HTTPS (Port 443)</text>
+      <text x="79" y="135" text-anchor="middle" font-size="9" fill="#475569">HTML Forms / CSRF</text>
+
+      <!-- EC2 Box -->
+      <rect x="175" y="25" width="235" height="185" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+      <text x="292" y="45" text-anchor="middle" font-size="11" font-weight="bold" fill="#1e3a8a">Amazon EC2 (stocker-web-server)</text>
+      <rect x="192" y="57" width="200" height="36" rx="5" fill="#ffffff" stroke="#93c5fd"/>
+      <text x="292" y="79" text-anchor="middle" font-size="10" fill="#0f172a">Nginx Reverse Proxy (TLS :443)</text>
+      <rect x="192" y="103" width="200" height="44" rx="5" fill="#ffffff" stroke="#93c5fd"/>
+      <text x="292" y="123" text-anchor="middle" font-size="10" font-weight="bold" fill="#0f172a">Gunicorn + Flask (app.py)</text>
+      <text x="292" y="138" text-anchor="middle" font-size="9" fill="#475569">Boto3 SDK on 127.0.0.1:5000</text>
+      <rect x="192" y="158" width="200" height="38" rx="5" fill="#fef3c7" stroke="#d97706"/>
+      <text x="292" y="175" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#92400e">IAM Instance Profile</text>
+      <text x="292" y="189" text-anchor="middle" font-size="8.5" fill="#92400e">StockerEC2Role (Temp Creds)</text>
+
+      <!-- DynamoDB -->
+      <rect x="460" y="25" width="195" height="92" rx="8" fill="#ecfdf5" stroke="#15803d" stroke-width="2"/>
+      <text x="557" y="45" text-anchor="middle" font-size="11" font-weight="bold" fill="#15803d">Amazon DynamoDB</text>
+      <text x="557" y="64" text-anchor="middle" font-size="9" fill="#0f172a">StockerUsers (email)</text>
+      <text x="557" y="78" text-anchor="middle" font-size="9" fill="#0f172a">StockerStocks (symbol)</text>
+      <text x="557" y="92" text-anchor="middle" font-size="9" fill="#0f172a">StockerHoldings (user_email, symbol)</text>
+      <text x="557" y="106" text-anchor="middle" font-size="9" fill="#0f172a">StockerTransactions (user_email, tx_key)</text>
+
+      <!-- SNS -->
+      <rect x="460" y="132" width="195" height="78" rx="8" fill="#fff7ed" stroke="#c2410c" stroke-width="2"/>
+      <text x="557" y="153" text-anchor="middle" font-size="11" font-weight="bold" fill="#9a3412">Amazon SNS</text>
+      <text x="557" y="171" text-anchor="middle" font-size="9" fill="#0f172a">Topic: stocker-alerts</text>
+      <text x="557" y="186" text-anchor="middle" font-size="9" fill="#475569">Email Fan-out + user_id Filter</text>
+      <text x="557" y="200" text-anchor="middle" font-size="8.5" fill="#475569">Account &amp; Trade Notifications</text>
+
+      <!-- Arrows -->
+      <line x1="137" y1="112" x2="173" y2="112" stroke="#1e3a8a" stroke-width="2"/>
+      <polygon points="175,112 168,108 168,116" fill="#1e3a8a"/>
+      <line x1="410" y1="75" x2="458" y2="75" stroke="#15803d" stroke-width="2"/>
+      <polygon points="460,75 453,71 453,79" fill="#15803d"/>
+      <line x1="410" y1="155" x2="458" y2="168" stroke="#c2410c" stroke-width="2"/>
+      <polygon points="460,168 452,163 454,171" fill="#c2410c"/>
+    </svg>
+  </div>
+
+  <h3>Request &amp; Trade Data Flow</h3>
+  <ol>
+    <li>The trader submits a request over HTTPS (port <code>443</code>) to Nginx on EC2, which forwards it with <code>X-Forwarded-Proto: https</code> to Gunicorn/Flask on <code>127.0.0.1:5000</code>.</li>
+    <li>Flask validates the session cookie, CSRF token, and form inputs server-side.</li>
+    <li>Boto3 requests temporary credentials automatically from the EC2 Instance Metadata Service via <code>StockerEC2Role</code>.</li>
+    <li>For a Buy/Sell order, Flask executes <code>dynamodb.transact_write_items</code> so cash balance, stock holdings, and transaction history succeed or fail together atomically.</li>
+    <li>After the database transaction commits, Flask publishes a non-sensitive summary to Amazon SNS (<code>stocker-alerts</code>) with <code>user_id</code> message attributes and updates the transaction record with the returned <code>MessageId</code>.</li>
+  </ol>
+
+  <h3>Logical DynamoDB Database Design (On-Demand Capacity)</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Table Name</th>
+        <th>Partition Key (PK)</th>
+        <th>Sort Key (SK)</th>
+        <th>Key Attributes &amp; Sample Record</th>
+        <th>Access Patterns</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>StockerUsers</code></td>
+        <td><code>email</code> (String)</td>
+        <td><em>None</em></td>
+        <td><code>user_id</code> (S), <code>full_name</code> (S), <code>password_hash</code> (S), <code>role</code> (S: trader/admin), <code>cash_balance</code> (N: <code>10000.00</code>), <code>created_at</code> (S)</td>
+        <td><code>GetItem</code> on login/dashboard; conditional <code>PutItem</code> (<code>attribute_not_exists(email)</code>) on register; transactional balance updates.</td>
+      </tr>
+      <tr>
+        <td><code>StockerStocks</code></td>
+        <td><code>symbol</code> (String)</td>
+        <td><em>None</em></td>
+        <td><code>company_name</code> (S: <code>Apple Inc.</code>), <code>sector</code> (S: <code>Technology</code>), <code>current_price</code> (N: <code>228.50</code>), <code>day_change_pct</code> (N: <code>1.15</code>), <code>is_active</code> (BOOL), <code>updated_at</code> (S)</td>
+        <td>Paginated <code>Scan</code> for market catalog; <code>GetItem</code> for quote &amp; trade validation; admin <code>PutItem</code>/<code>UpdateItem</code>.</td>
+      </tr>
+      <tr>
+        <td><code>StockerHoldings</code></td>
+        <td><code>user_email</code> (String)</td>
+        <td><code>symbol</code> (String)</td>
+        <td><code>shares</code> (N: <code>5</code>), <code>avg_cost</code> (N: <code>228.50</code>), <code>updated_at</code> (S)</td>
+        <td>Paginated <code>Query</code> by <code>user_email</code> for dashboard; <code>GetItem</code> by <code>(user_email, symbol)</code>; conditional update/delete during trades.</td>
+      </tr>
+      <tr>
+        <td><code>StockerTransactions</code></td>
+        <td><code>user_email</code> (String)</td>
+        <td><code>tx_key</code> (String)</td>
+        <td><code>tx_key</code>: <code>2026-12-16T10:15:00.000000Z#uuid</code>, <code>tx_id</code> (S), <code>tx_type</code> (S: BUY/SELL/DEPOSIT), <code>symbol</code> (S), <code>shares</code> (N), <code>unit_price</code> (N), <code>total_amount</code> (N), <code>balance_after</code> (N), <code>sns_message_id</code> (S)</td>
+        <td><code>Query</code> by <code>user_email</code> with <code>ScanIndexForward=False</code> and <code>ExclusiveStartKey</code> pagination for newest-first audit history.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>3. Least-Privilege IAM Policy &amp; Trust Relationship</h2>
+  <p>
+    Replace <code>&lt;ACCOUNT_ID&gt;</code> with your 12-digit AWS Account ID (visible in the top-right AWS Console menu) before saving the policy. Never grant <code>*</code> across all resources or attach <code>AdministratorAccess</code> to EC2.
+  </p>
+
+  <h3>IAM Trust Policy (Trusted Entity: EC2 Service)</h3>
+  <pre>{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": { "Service": "ec2.amazonaws.com" },
+      "Action": "sts:AssumeRole"
+    }
+  ]
+}</pre>
+
+  <h3>IAM Permissions Policy (<code>StockerAppPolicy</code>)</h3>
+  <pre>{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "StockerDynamoDBTableAccess",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:GetItem",
+        "dynamodb:PutItem",
+        "dynamodb:UpdateItem",
+        "dynamodb:DeleteItem",
+        "dynamodb:Query",
+        "dynamodb:Scan",
+        "dynamodb:DescribeTable",
+        "dynamodb:ConditionCheckItem"
+      ],
+      "Resource": [
+        "arn:aws:dynamodb:us-east-1:&lt;ACCOUNT_ID&gt;:table/StockerUsers",
+        "arn:aws:dynamodb:us-east-1:&lt;ACCOUNT_ID&gt;:table/StockerStocks",
+        "arn:aws:dynamodb:us-east-1:&lt;ACCOUNT_ID&gt;:table/StockerHoldings",
+        "arn:aws:dynamodb:us-east-1:&lt;ACCOUNT_ID&gt;:table/StockerTransactions"
+      ]
+    },
+    {
+      "Sid": "StockerSNSTopicAccess",
+      "Effect": "Allow",
+      "Action": [
+        "sns:Publish",
+        "sns:Subscribe",
+        "sns:SetSubscriptionAttributes",
+        "sns:GetTopicAttributes"
+      ],
+      "Resource": "arn:aws:sns:us-east-1:&lt;ACCOUNT_ID&gt;:stocker-alerts"
+    }
+  ]
+}</pre>
+
+  <div class="page-break"></div>
+
+  <!-- MILESTONE 1 -->
+  <div class="milestone-header">
+    <h2>Milestone 1: AWS Infrastructure Setup</h2>
+  </div>
+  <p><strong>Objective:</strong> Create the four DynamoDB tables, the SNS notification topic, the least-privilege IAM role, and the EC2 security group in <code>us-east-1</code>.</p>
+
+  <h3>Step 1.1 — Create the 4 Amazon DynamoDB Tables</h3>
+  <ol>
+    <li>Sign in to the AWS Management Console and select Region <strong>US East (N. Virginia) <code>us-east-1</code></strong>.</li>
+    <li>Open <strong>DynamoDB &rarr; Tables &rarr; Create table</strong> and create each table below using <strong>On-demand</strong> capacity mode (under <em>Table settings &rarr; Customize settings &rarr; Read/write capacity settings</em>) and add tag <code>Project = Stocker</code>:
+      <ul>
+        <li>Table 1: <code>StockerUsers</code> | Partition key: <code>email</code> (<code>String</code>) | Sort key: <em>None</em></li>
+        <li>Table 2: <code>StockerStocks</code> | Partition key: <code>symbol</code> (<code>String</code>) | Sort key: <em>None</em></li>
+        <li>Table 3: <code>StockerHoldings</code> | Partition key: <code>user_email</code> (<code>String</code>) | Sort key: <code>symbol</code> (<code>String</code>)</li>
+        <li>Table 4: <code>StockerTransactions</code> | Partition key: <code>user_email</code> (<code>String</code>) | Sort key: <code>tx_key</code> (<code>String</code>)</li>
+      </ul>
+    </li>
+    <li><strong>Expected Output:</strong> All four tables show status <strong>Active</strong> in the DynamoDB console.</li>
+  </ol>
+
+  <h3>Step 1.2 — Create Amazon SNS Topic &amp; Confirm Lab Email Subscription</h3>
+  <ol>
+    <li>Open <strong>Amazon SNS &rarr; Topics &rarr; Create topic</strong>.</li>
+    <li>Select <strong>Standard</strong>, name it <code>stocker-alerts</code>, add tag <code>Project = Stocker</code>, and click <strong>Create topic</strong>.</li>
+    <li>Copy the resulting Topic ARN (example: <code>arn:aws:sns:us-east-1:123456789012:stocker-alerts</code>) and save it for Milestone 3.</li>
+    <li>(Optional admin/lab test subscription) Click <strong>Create subscription</strong>, choose Protocol <strong>Email</strong>, enter your test email, and click <strong>Create subscription</strong>. Open your email inbox and click <strong>Confirm subscription</strong> so the status changes from <em>PendingConfirmation</em> to <em>Confirmed</em>.</li>
+  </ol>
+
+  <h3>Step 1.3 — Create IAM Policy &amp; EC2 Role</h3>
+  <ol>
+    <li>Open <strong>IAM &rarr; Policies &rarr; Create policy &rarr; JSON</strong>.</li>
+    <li>Paste the <code>StockerAppPolicy</code> JSON from Section 3, replacing <code>&lt;ACCOUNT_ID&gt;</code> with your 12-digit AWS Account ID.</li>
+    <li>Name the policy <code>StockerAppPolicy</code>, tag <code>Project = Stocker</code>, and create it.</li>
+    <li>Open <strong>IAM &rarr; Roles &rarr; Create role</strong>.</li>
+    <li>Select <strong>AWS service &rarr; EC2</strong>, click <strong>Next</strong>, search and attach <code>StockerAppPolicy</code>, name the role <code>StockerEC2Role</code>, tag <code>Project = Stocker</code>, and click <strong>Create role</strong>.</li>
+  </ol>
+
+  <h3>Step 1.4 — Create EC2 Security Group</h3>
+  <ol>
+    <li>Open <strong>EC2 &rarr; Security Groups &rarr; Create security group</strong>.</li>
+    <li>Name: <code>stocker-web-sg</code> | Description: <code>Allow SSH from my IP and HTTPS/HTTP for Stocker</code> | VPC: Default VPC.</li>
+    <li>Add Inbound Rules:
+      <ul>
+        <li><strong>SSH (TCP 22):</strong> Source = <strong>My IP</strong> (restricts SSH strictly to your workstation IP).</li>
+        <li><strong>HTTPS (TCP 443):</strong> Source = <strong>Anywhere-IPv4 (0.0.0.0/0)</strong> (or My IP for private lab testing).</li>
+        <li><strong>HTTP (TCP 80):</strong> Source = <strong>Anywhere-IPv4 (0.0.0.0/0)</strong> (used by Nginx to redirect to HTTPS, or initial HTTP check).</li>
+      </ul>
+    </li>
+    <li>Tag <code>Project = Stocker</code> and click <strong>Create security group</strong>.</li>
+  </ol>
+
+  <ul class="checklist">
+    <li>All 4 DynamoDB tables show status <code>Active</code> in <code>us-east-1</code>.</li>
+    <li><code>stocker-alerts</code> SNS topic ARN is copied and test email subscription is <code>Confirmed</code>.</li>
+    <li><code>StockerEC2Role</code> exists with <code>StockerAppPolicy</code> attached and your real 12-digit Account ID.</li>
+    <li><strong>Evidence to collect:</strong> Screenshot of DynamoDB Tables list + SNS Topic/Subscriptions page + IAM Role summary.</li>
+  </ul>
+
+  <!-- MILESTONE 2 -->
+  <div class="milestone-header">
+    <h2>Milestone 2: Source Code &amp; GitHub Setup</h2>
+  </div>
+  <p><strong>Objective:</strong> Inspect the provided Stocker repository and upload it cleanly to GitHub without secrets.</p>
+
+  <ol>
+    <li>Download and extract <code>Stocker_Source.zip</code> on your computer. Confirm the extracted <code>Stocker/</code> folder contains <code>app.py</code>, <code>requirements.txt</code>, <code>README.md</code>, <code>.gitignore</code>, <code>.env.example</code>, and the <code>templates/</code> directory (10 HTML templates).</li>
+    <li>Sign in to GitHub and create a new repository named <code>Stocker</code> (choose <strong>Public</strong> or <strong>Private</strong>; do not add a duplicate README or .gitignore if uploading via Git).</li>
+    <li>Upload the <strong>contents</strong> of <code>Stocker/</code> so <code>app.py</code> and <code>templates/</code> sit at the root of your GitHub repository:
+      <ul>
+        <li><strong>Option A (Git CLI):</strong>
+          <pre>cd path/to/Stocker
+git init
+git add .
+git commit -m "Initial Stocker Flask AWS application"
+git branch -M main
+git remote add origin https://github.com/&lt;YOUR_USERNAME&gt;/Stocker.git
+git push -u origin main</pre>
+        </li>
+        <li><strong>Option B (GitHub Web UI):</strong> Click <em>uploading an existing file</em>, drag all files and the <code>templates/</code> folder from inside <code>Stocker/</code>, and commit to <code>main</code>.</li>
+      </ul>
+    </li>
+    <li><strong>Private Repository Authentication:</strong> Never put a Personal Access Token (PAT) inside a remote URL (<code>https://TOKEN@github.com/...</code>). When <code>git push</code> or <code>git clone</code> prompts for a password on EC2, paste a fine-grained GitHub PAT interactively or configure an SSH deploy key.</li>
+  </ol>
+
+  <ul class="checklist">
+    <li>GitHub repository root shows <code>app.py</code>, <code>templates/</code>, <code>requirements.txt</code>, <code>.env.example</code>, and <code>.gitignore</code>.</li>
+    <li>No <code>.env</code> file, private key (<code>.pem</code>), or virtual environment is committed to GitHub.</li>
+    <li><strong>Evidence to collect:</strong> Screenshot of your GitHub repository file tree.</li>
+  </ul>
+
+  <!-- MILESTONE 3 -->
+  <div class="milestone-header">
+    <h2>Milestone 3: Cloud Environment Configuration</h2>
+  </div>
+  <p><strong>Objective:</strong> Launch the EC2 instance with the IAM role, clone your GitHub repo, install dependencies, configure <code>.env</code>, and initialize DynamoDB stocks and an admin user.</p>
+
+  <h3>Step 3.1 — Launch EC2 Instance</h3>
+  <ol>
+    <li>Open <strong>EC2 &rarr; Instances &rarr; Launch instances</strong>.</li>
+    <li>Name: <code>stocker-web-server</code> | Tag: <code>Project = Stocker</code>.</li>
+    <li>AMI: <strong>Ubuntu Server 24.04 LTS (HVM), SSD Volume Type</strong>.</li>
+    <li>Instance type: <code>t2.micro</code> or <code>t3.micro</code>.</li>
+    <li>Key pair: Create or select an RSA <code>.pem</code> key pair (e.g., <code>stocker-key.pem</code>).</li>
+    <li>Network settings: Select existing security group <code>stocker-web-sg</code>.</li>
+    <li>Expand <strong>Advanced details &rarr; IAM instance profile</strong> and select <strong><code>StockerEC2Role</code></strong>.</li>
+    <li>Click <strong>Launch instance</strong> and note its <strong>Public IPv4 address</strong> (<code>&lt;EC2_PUBLIC_IP&gt;</code>).</li>
+  </ol>
+
+  <h3>Step 3.2 — Connect via SSH &amp; Install Runtime Packages</h3>
+  <pre># On Windows PowerShell or macOS/Linux terminal:
+chmod 400 stocker-key.pem   # (Linux/macOS; on Windows ensure only your user has read access)
+ssh -i stocker-key.pem ubuntu@&lt;EC2_PUBLIC_IP&gt;
+
+# Inside EC2 Ubuntu shell:
+sudo apt update &amp;&amp; sudo apt upgrade -y
+sudo apt install -y git python3-pip python3-venv nginx openssl</pre>
+
+  <h3>Step 3.3 — Clone Repository, Install Python Packages &amp; Configure <code>.env</code></h3>
+  <pre>cd ~
+git clone https://github.com/&lt;YOUR_USERNAME&gt;/Stocker.git
+cd Stocker
+
+python3 -m venv venv
+source venv/bin/activate
+pip install --upgrade pip
+pip install -r requirements.txt
+
+cp .env.example .env
+python3 -c "import secrets; print(secrets.token_hex(32))"</pre>
+  <p>Open <code>.env</code> with <code>nano .env</code> and set these exact values:</p>
+  <pre>FLASK_SECRET_KEY=&lt;PASTE_64_CHAR_HEX_FROM_ABOVE&gt;
+FLASK_ENV=production
+SESSION_COOKIE_SECURE=false
+TRUST_PROXY_HEADERS=true
+AWS_REGION=us-east-1
+DYNAMODB_USERS_TABLE=StockerUsers
+DYNAMODB_STOCKS_TABLE=StockerStocks
+DYNAMODB_HOLDINGS_TABLE=StockerHoldings
+DYNAMODB_TRANSACTIONS_TABLE=StockerTransactions
+SNS_TOPIC_ARN=arn:aws:sns:us-east-1:&lt;ACCOUNT_ID&gt;:stocker-alerts
+DEFAULT_STARTING_CASH=10000.00</pre>
+  <p>Lock down file permissions on <code>.env</code> and seed the initial stock catalog + admin account:</p>
+  <pre>chmod 600 .env
+export FLASK_APP=app.py
+flask seed-stocks
+flask create-admin</pre>
+  <p><strong>Expected Output:</strong> <code>Seed complete: 10 stocks added, 0 already existed.</code> and <code>Administrator account ready for ...</code>.</p>
+
+  <ul class="checklist">
+    <li>EC2 instance shows IAM Role <code>StockerEC2Role</code> attached.</li>
+    <li><code>flask seed-stocks</code> and <code>flask create-admin</code> succeeded without <code>NoCredentialsError</code>.</li>
+    <li><strong>Evidence to collect:</strong> Terminal screenshot showing <code>flask seed-stocks</code> output.</li>
+  </ul>
+
+  <!-- MILESTONE 4 -->
+  <div class="milestone-header">
+    <h2>Milestone 4: Application Deployment &amp; AWS Integration (Gunicorn + systemd + Nginx HTTPS)</h2>
+  </div>
+  <p><strong>Objective:</strong> Run Stocker persistently with Gunicorn and <code>systemd</code>, verify HTTP lab connectivity, then enable HTTPS on port 443 via Nginx.</p>
+
+  <h3>Step 4.1 — Create the <code>systemd</code> Service</h3>
+  <pre>sudo nano /etc/systemd/system/stocker.service</pre>
+  <p>Paste the following configuration (exact paths for Ubuntu <code>ubuntu</code> user):</p>
+  <pre>[Unit]
+Description=Stocker Gunicorn Flask Application
+After=network.target
+
+[Service]
+User=ubuntu
+Group=www-data
+WorkingDirectory=/home/ubuntu/Stocker
+EnvironmentFile=/home/ubuntu/Stocker/.env
+ExecStart=/home/ubuntu/Stocker/venv/bin/gunicorn --workers 2 --bind 127.0.0.1:5000 app:app
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target</pre>
+  <pre>sudo systemctl daemon-reload
+sudo systemctl enable stocker
+sudo systemctl start stocker
+sudo systemctl status stocker
+curl -s http://127.0.0.1:5000/health</pre>
+  <p><strong>Expected Output:</strong> <code>active (running)</code> and <code>{"region":"us-east-1","service":"stocker","status":"ok"}</code>.</p>
+
+  <h3>Step 4.2 — Configure Nginx HTTPS (Port 443)</h3>
+  <div class="callout">
+    <span class="callout-title">HTTP Lab Testing vs. HTTPS Deployment</span>
+    We kept <code>SESSION_COOKIE_SECURE=false</code> until HTTPS is active. Now generate a TLS certificate for your EC2 Public IP (or use Certbot if you own a custom domain), configure Nginx on port <code>443</code>, and flip <code>SESSION_COOKIE_SECURE=true</code>.
+  </div>
+  <pre># 1. Create a self-signed TLS certificate for EC2 Public IP lab testing:
+sudo mkdir -p /etc/nginx/ssl
+sudo openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
+  -keyout /etc/nginx/ssl/stocker.key \
+  -out /etc/nginx/ssl/stocker.crt \
+  -subj "/C=US/ST=Virginia/L=Ashburn/O=StockerLab/CN=&lt;EC2_PUBLIC_IP&gt;"
+
+# 2. Configure Nginx site:
+sudo nano /etc/nginx/sites-available/stocker</pre>
+  <pre>server {
+    listen 80;
+    server_name _;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    server_name _;
+
+    ssl_certificate /etc/nginx/ssl/stocker.crt;
+    ssl_certificate_key /etc/nginx/ssl/stocker.key;
+
+    location / {
+        proxy_pass http://127.0.0.1:5000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+    }
+}</pre>
+  <pre>sudo ln -sf /etc/nginx/sites-available/stocker /etc/nginx/sites-enabled/stocker
+sudo rm -f /etc/nginx/sites-enabled/default
+sudo nginx -t
+sudo systemctl restart nginx
+
+# 3. Enable secure HTTPS cookies in .env and restart Gunicorn:
+sed -i 's/SESSION_COOKIE_SECURE=false/SESSION_COOKIE_SECURE=true/' /home/ubuntu/Stocker/.env
+sudo systemctl restart stocker
+curl -k https://127.0.0.1/health</pre>
+  <p><em>Optional Production Domain Note:</em> If you point a real DNS domain to EC2, replace the self-signed certificate with <code>sudo apt install -y certbot python3-certbot-nginx &amp;&amp; sudo certbot --nginx -d yourdomain.example.com</code>.</p>
+
+  <h3>Step 4.3 — Future Code Updates</h3>
+  <pre>cd /home/ubuntu/Stocker
+git pull origin main
+source venv/bin/activate
+pip install -r requirements.txt
+sudo systemctl restart stocker</pre>
+
+  <ul class="checklist">
+    <li><code>https://&lt;EC2_PUBLIC_IP&gt;</code> loads the Stocker landing page over HTTPS (accept the self-signed lab cert warning once).</li>
+    <li><code>sudo systemctl status stocker</code> and <code>sudo systemctl status nginx</code> both show <code>active (running)</code>.</li>
+  </ul>
+
+  <!-- MILESTONE 5 -->
+  <div class="milestone-header">
+    <h2>Milestone 5: Functional Workflows &amp; Test Case Matrix</h2>
+  </div>
+  <p><strong>Objective:</strong> Verify all Trader and Admin workflows using synthetic test data and validate error handling.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Scenario &amp; Role</th>
+        <th>Action / Synthetic Input</th>
+        <th>Expected Result</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>TC-01</td>
+        <td>Trader Registration</td>
+        <td>Register <code>alex.trader@example.com</code> / <code>Alex Rivera</code> / <code>TestPass123!</code></td>
+        <td>Account saved in <code>StockerUsers</code> with <code>$10,000.00</code>; SNS publish returns <code>MessageId</code>; redirected to <code>/dashboard</code>.</td>
+      </tr>
+      <tr>
+        <td>TC-02</td>
+        <td>SNS Email Opt-In</td>
+        <td>On <code>/account</code>, click <em>Subscribe My Email to SNS Alerts</em></td>
+        <td>AWS sends confirmation email with <code>user_id</code> filter policy; clicking <strong>Confirm subscription</strong> enables delivery.</td>
+      </tr>
+      <tr>
+        <td>TC-03</td>
+        <td>Market Search &amp; Buy</td>
+        <td>Search <code>AAPL</code> on <code>/market</code>, buy <code>5</code> shares</td>
+        <td>Atomic <code>transact_write_items</code> deducts cash, creates <code>StockerHoldings</code> row, logs <code>BUY</code> in <code>StockerTransactions</code>, publishes SNS alert.</td>
+      </tr>
+      <tr>
+        <td>TC-04</td>
+        <td>Insufficient Funds</td>
+        <td>Attempt to buy <code>1000</code> shares of <code>NFLX</code></td>
+        <td>Server rejects order with clear error flash; cash and holdings remain unchanged.</td>
+      </tr>
+      <tr>
+        <td>TC-05</td>
+        <td>Sell &amp; Full Exit</td>
+        <td>Sell <code>2</code> shares of <code>AAPL</code>, then sell remaining <code>3</code> shares</td>
+        <td>Cash increases, <code>SELL</code> transactions logged, holding row deleted when shares reach <code>0</code>.</td>
+      </tr>
+      <tr>
+        <td>TC-06</td>
+        <td>Oversell Protection</td>
+        <td>POST sell of <code>999</code> shares of unowned stock</td>
+        <td>Rejected server-side; zero changes to DynamoDB.</td>
+      </tr>
+      <tr>
+        <td>TC-07</td>
+        <td>Deposit &amp; Pagination</td>
+        <td>Deposit <code>$500.00</code> on <code>/dashboard</code>; open <code>/transactions</code></td>
+        <td><code>DEPOSIT</code> recorded; pagination cursors navigate cleanly across pages.</td>
+      </tr>
+      <tr>
+        <td>TC-08</td>
+        <td>Unauthorized Access</td>
+        <td>Logged-in trader visits <code>/admin</code>; logged-out user visits <code>/dashboard</code></td>
+        <td>Trader redirected to <code>/dashboard</code> with admin warning; anonymous user redirected to <code>/login</code>.</td>
+      </tr>
+      <tr>
+        <td>TC-09</td>
+        <td>Admin Price Update</td>
+        <td>Log in as CLI-created admin, open <code>/admin</code>, update <code>AAPL</code> to <code>235.00</code></td>
+        <td>DynamoDB &amp; SNS diagnostics show <code>ACTIVE</code> / <code>Reachable</code>; trader dashboard reflects updated P&amp;L.</td>
+      </tr>
+      <tr>
+        <td>TC-10</td>
+        <td>CSRF Protection</td>
+        <td>Submit POST request missing <code>csrf_token</code></td>
+        <td>Server aborts with HTTP 403 / CSRF validation error message.</td>
+      </tr>
+    </tbody>
+  </table>
+  <p><strong>Evidence to collect:</strong> Screenshots of the populated Trader Dashboard, Transaction History with <code>sns_message_id</code>, confirmed SNS email alert in inbox, and DynamoDB table items in AWS Console.</p>
+
+  <!-- MILESTONE 6 -->
+  <div class="milestone-header">
+    <h2>Milestone 6: Troubleshooting &amp; Safe Resource Cleanup</h2>
+  </div>
+
+  <h3>Troubleshooting Reference</h3>
+  <ul>
+    <li><strong>502 Bad Gateway from Nginx:</strong> Check Gunicorn logs with <code>sudo journalctl -u stocker -n 50 --no-pager</code>. Verify <code>stocker.service</code> is running and <code>.env</code> has no syntax errors.</li>
+    <li><strong><code>NoCredentialsError</code>:</strong> Verify <code>StockerEC2Role</code> is attached to the EC2 instance in EC2 Console under <em>Actions &rarr; Security &rarr; Modify IAM role</em>.</li>
+    <li><strong><code>AccessDeniedException</code>:</strong> Confirm your Account ID in <code>StockerAppPolicy</code> matches your AWS account and includes all 4 table ARNs plus <code>stocker-alerts</code>.</li>
+    <li><strong>SNS Emails Not Arriving:</strong> Check spam folder for the AWS confirmation email; verify <code>SNS_TOPIC_ARN</code> in <code>.env</code>; check <code>journalctl -u stocker</code> for SNS publish logs.</li>
+  </ul>
+
+  <h3>Safe Dependency-Ordered Resource Cleanup (After Collecting Evidence!)</h3>
+  <div class="callout callout-warn">
+    <span class="callout-title">Warning — Delete Only Project-Owned Resources</span>
+    Only delete resources tagged <code>Project=Stocker</code> after exporting screenshots/evidence. Deleting in the order below avoids dependency errors and stops ongoing charges.
+  </div>
+  <ol>
+    <li><strong>EC2 Instance:</strong> Select <code>stocker-web-server</code> &rarr; <em>Instance state &rarr; Terminate instance</em>. Wait until state is <strong>Terminated</strong>.</li>
+    <li><strong>EC2 Security Group &amp; Key Pair:</strong> Delete <code>stocker-web-sg</code> (available once instance terminates) and <code>stocker-key</code> if created solely for this lab.</li>
+    <li><strong>IAM Role &amp; Policy:</strong> Delete IAM Role <code>StockerEC2Role</code>, then delete customer-managed policy <code>StockerAppPolicy</code>.</li>
+    <li><strong>Amazon SNS:</strong> Delete all subscriptions under <code>stocker-alerts</code>, then delete the topic <code>stocker-alerts</code>.</li>
+    <li><strong>Amazon DynamoDB:</strong> Delete tables <code>StockerTransactions</code>, <code>StockerHoldings</code>, <code>StockerStocks</code>, and <code>StockerUsers</code>.</li>
+  </ol>
+
+  <h2>4. Official Documentation References &amp; Conclusion</h2>
+  <ul>
+    <li>AWS EC2 IAM Roles: <code>https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/iam-roles-for-amazon-ec2.html</code></li>
+    <li>Boto3 DynamoDB <code>transact_write_items</code>: <code>https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/dynamodb/client/transact_write_items.html</code></li>
+    <li>Amazon SNS Message Filtering &amp; Email Subscriptions: <code>https://docs.aws.amazon.com/sns/latest/dg/sns-message-filtering.html</code></li>
+    <li>Flask &amp; Werkzeug ProxyFix Documentation: <code>https://flask.palletsprojects.com/</code></li>
+  </ul>
+  <p>
+    <strong>Conclusion:</strong> You have deployed <strong>Stocker</strong>, an end-to-end cloud stock trading platform combining
+    atomic DynamoDB transactions, Amazon SNS notifications, least-privilege IAM instance roles, and HTTPS-served Flask
+    web workflows on Amazon EC2.
+  </p>
+
+</body>
+</html>

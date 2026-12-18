@@ -1,0 +1,27 @@
+# Secrets and local environment files
+.env
+.env.local
+.env.*.local
+
+# Python virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# Python caches and artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local logs, certs, and OS files
+*.log
+*.pem
+*.key
+*.crt
+.DS_Store
+Thumbs.db

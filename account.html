@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Account &amp; SNS Alerts — Stocker{% endblock %}
+
+{% block content %}
+<h1 style="margin-top: 0;">Account &amp; Notification Settings</h1>
+
+<div class="grid-2">
+  <section class="card">
+    <h2 style="margin-top: 0;">Profile Details</h2>
+    {% if user %}
+      <p><strong>Full Name:</strong> {{ user.full_name }}</p>
+      <p><strong>Email:</strong> {{ user.email }}</p>
+      <p><strong>Role:</strong> {{ user.role }}</p>
+      <p><strong>Account ID:</strong> <code>{{ user.user_id }}</code></p>
+      <p><strong>Created (UTC):</strong> {{ user.created_at }}</p>
+    {% else %}
+      <p class="text-muted">Unable to load profile details right now.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2 style="margin-top: 0;">Amazon SNS Email Alerts</h2>
+    <p class="text-muted">
+      Subscribe your email address to receive trade and deposit notifications.
+      Stocker attaches an SNS filter policy for your <code>user_id</code> so your
+      subscription only receives alerts for your account.
+    </p>
+    <p style="font-size: 0.88rem; word-break: break-all;">
+      <strong>Topic ARN:</strong> <code>{{ sns_topic_arn }}</code>
+    </p>
+    {% if sns_configured %}
+      <form method="post" action="{{ url_for('account') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="subscribe_sns">
+        <button type="submit" class="btn">Subscribe My Email to SNS Alerts</button>
+      </form>
+      <p class="text-muted" style="font-size: 0.86rem; margin-top: 0.75rem;">
+        Important: After clicking subscribe, open the AWS confirmation email and click
+        <strong>Confirm subscription</strong>. SNS will not deliver emails until confirmed.
+      </p>
+    {% else %}
+      <p class="text-neg">SNS_TOPIC_ARN is not configured on the server yet.</p>
+    {% endif %}
+  </section>
+</div>
+
+<section class="card" style="max-width: 540px;">
+  <h2 style="margin-top: 0;">Change Password</h2>
+  <form method="post" action="{{ url_for('account') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="change_password">
+
+    <div class="form-group">
+      <label for="current_password">Current Password</label>
+      <input id="current_password" name="current_password" type="password" required autocomplete="current-password">
+    </div>
+
+    <div class="form-group">
+      <label for="new_password">New Password (minimum 8 characters)</label>
+      <input id="new_password" name="new_password" type="password" required minlength="8" maxlength="128" autocomplete="new-password">
+    </div>
+
+    <div class="form-group">
+      <label for="confirm_password">Confirm New Password</label>
+      <input id="confirm_password" name="confirm_password" type="password" required minlength="8" maxlength="128" autocomplete="new-password">
+    </div>
+
+    <button type="submit" class="btn">Update Password</button>
+  </form>
+</section>
+{% endblock %}

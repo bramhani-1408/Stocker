@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}{{ stock.symbol }} — Trade on Stocker{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 1rem;">
+  <a href="{{ url_for('market') }}">&larr; Back to Market</a>
+</div>
+
+<section class="card">
+  <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h1 style="margin: 0;">{{ stock.symbol }} &mdash; {{ stock.company_name }}</h1>
+      <p class="text-muted" style="margin: 0.25rem 0 0 0;">
+        Sector: {{ stock.sector|default('General') }} &middot; Last Updated: {{ stock.updated_at|default('N/A') }}
+      </p>
+    </div>
+    <div style="text-align: right;">
+      <div style="font-size: 1.9rem; font-weight: 700;">${{ "{:,.2f}".format(current_price) }}</div>
+      <div class="{% if (stock.day_change_pct|default(0)) >= 0 %}text-pos{% else %}text-neg{% endif %}">
+        {{ "{:+.2f}".format(stock.day_change_pct|default(0)) }}% today
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="grid-4">
+  <div class="stat-card">
+    <div class="stat-label">Available Cash</div>
+    <div class="stat-value">${{ "{:,.2f}".format(cash_balance) }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Owned Shares</div>
+    <div class="stat-value">{{ owned_shares }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Average Buy Cost</div>
+    <div class="stat-value">${{ "{:,.2f}".format(avg_cost) }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Position Value</div>
+    <div class="stat-value">${{ "{:,.2f}".format(current_price * owned_shares) }}</div>
+  </div>
+</section>
+
+<div class="grid-2">
+  <section class="card">
+    <h2 style="margin-top: 0;">Buy {{ stock.symbol }}</h2>
+    {% if not stock.is_active %}
+      <p class="text-neg">This stock is currently inactive for new purchases.</p>
+    {% else %}
+      <form method="post" action="{{ url_for('stock_detail', symbol=stock.symbol) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="BUY">
+
+        <div class="form-group">
+          <label for="buy_shares">Shares to Buy</label>
+          <input
+            id="buy_shares"
+            name="shares"
+            type="number"
+            min="1"
+            max="100000"
+            step="1"
+            value="1"
+            required
+          >
+        </div>
+
+        <p class="text-muted">
+          Estimated Order Cost: <strong id="buy-total">${{ "{:,.2f}".format(current_price) }}</strong>
+        </p>
+
+        <button type="submit" class="btn btn-success" style="width: 100%;">
+          Confirm Buy Order
+        </button>
+      </form>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2 style="margin-top: 0;">Sell {{ stock.symbol }}</h2>
+    {% if owned_shares == 0 %}
+      <p class="text-muted">You do not currently own any shares of {{ stock.symbol }} to sell.</p>
+    {% else %}
+      <form method="post" action="{{ url_for('stock_detail', symbol=stock.symbol) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="SELL">
+
+        <div class="form-group">
+          <label for="sell_shares">Shares to Sell (max {{ owned_shares }})</label>
+          <input
+            id="sell_shares"
+            name="shares"
+            type="number"
+            min="1"
+            max="{{ owned_shares }}"
+            step="1"
+            value="1"
+            required
+          >
+        </div>
+
+        <p class="text-muted">
+          Estimated Proceeds: <strong id="sell-total">${{ "{:,.2f}".format(current_price) }}</strong>
+        </p>
+
+        <button type="submit" class="btn btn-danger" style="width: 100%;">
+          Confirm Sell Order
+        </button>
+      </form>
+    {% endif %}
+  </section>
+</div>
+
+<script>
+  (function () {
+    const unitPrice = {{ "%.2f"|format(current_price) }};
+    function bindPreview(inputId, outputId) {
+      const input = document.getElementById(inputId);
+      const output = document.getElementById(outputId);
+      if (!input || !output) return;
+      const update = () => {
+        const qty = parseInt(input.value, 10);
+        if (!isNaN(qty) && qty > 0) {
+          const total = (qty * unitPrice).toLocaleString("en-US", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          });
+          output.textContent = "$" + total;
+        } else {
+          output.textContent = "$0.00";
+        }
+      };
+      input.addEventListener("input", update);
+      update();
+    }
+    bindPreview("buy_shares", "buy-total");
+    bindPreview("sell_shares", "sell-total");
+  })();
+</script>
+{% endblock %}

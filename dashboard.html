@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}Portfolio Dashboard — Stocker{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem;">
+  <div>
+    <h1 style="margin: 0;">Portfolio Dashboard</h1>
+    <p class="text-muted" style="margin: 0.25rem 0 0 0;">
+      Signed in as {{ user.full_name }} ({{ user.email }})
+    </p>
+  </div>
+  <div style="display: flex; gap: 0.5rem;">
+    <a class="btn" href="{{ url_for('market') }}">Trade Stocks</a>
+    <a class="btn btn-secondary" href="{{ url_for('account') }}">SNS Email Alerts</a>
+  </div>
+</div>
+
+<section class="grid-4" aria-label="Portfolio summary">
+  <div class="stat-card">
+    <div class="stat-label">Total Portfolio Value</div>
+    <div class="stat-value">${{ "{:,.2f}".format(total_portfolio_value) }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Available Cash</div>
+    <div class="stat-value">${{ "{:,.2f}".format(cash_balance) }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Stock Holdings Value</div>
+    <div class="stat-value">${{ "{:,.2f}".format(holdings_value) }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Unrealized P&amp;L</div>
+    <div class="stat-value {% if total_unrealized_pnl >= 0 %}text-pos{% else %}text-neg{% endif %}">
+      {% if total_unrealized_pnl >= 0 %}+{% endif %}${{ "{:,.2f}".format(total_unrealized_pnl) }}
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+    <h2 style="margin: 0;">Owned Stocks</h2>
+    <a href="{{ url_for('market') }}" class="btn btn-sm">Buy More Stocks</a>
+  </div>
+
+  {% if portfolio_rows %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Symbol</th>
+            <th>Company</th>
+            <th>Shares</th>
+            <th>Avg Buy Price</th>
+            <th>Current Price</th>
+            <th>Market Value</th>
+            <th>Unrealized P&amp;L</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in portfolio_rows %}
+            <tr>
+              <td><strong>{{ row.symbol }}</strong></td>
+              <td>{{ row.company_name }}</td>
+              <td>{{ row.shares }}</td>
+              <td>${{ "{:,.2f}".format(row.avg_cost) }}</td>
+              <td>${{ "{:,.2f}".format(row.current_price) }}</td>
+              <td><strong>${{ "{:,.2f}".format(row.market_value) }}</strong></td>
+              <td class="{% if row.pnl >= 0 %}text-pos{% else %}text-neg{% endif %}">
+                {% if row.pnl >= 0 %}+{% endif %}${{ "{:,.2f}".format(row.pnl) }}
+                ({{ "{:+.2f}".format(row.pnl_pct) }}%)
+              </td>
+              <td>
+                <a class="btn btn-sm" href="{{ url_for('stock_detail', symbol=row.symbol) }}">Buy / Sell</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="text-muted">
+      You do not own any shares yet. Visit the <a href="{{ url_for('market') }}">Market</a> to place your first trade.
+    </p>
+  {% endif %}
+</section>
+
+<div class="grid-2">
+  <section class="card">
+    <h2 style="margin-top: 0;">Deposit Virtual Cash</h2>
+    <p class="text-muted">Top up your virtual trading balance ($1.00 to $100,000.00).</p>
+    <form method="post" action="{{ url_for('deposit_cash') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-group">
+        <label for="amount">Deposit Amount (USD)</label>
+        <input
+          id="amount"
+          name="amount"
+          type="number"
+          step="0.01"
+          min="1.00"
+          max="100000.00"
+          required
+          placeholder="500.00"
+        >
+      </div>
+      <button type="submit" class="btn btn-success">Add Virtual Funds</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+      <h2 style="margin: 0;">Recent Transactions</h2>
+      <a href="{{ url_for('transactions') }}">View All</a>
+    </div>
+    {% if recent_txs %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Asset</th>
+              <th>Qty</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for tx in recent_txs %}
+              <tr>
+                <td>
+                  <span class="pill {% if tx.tx_type == 'BUY' %}pill-buy{% elif tx.tx_type == 'SELL' %}pill-sell{% else %}pill-deposit{% endif %}">
+                    {{ tx.tx_type }}
+                  </span>
+                </td>
+                <td>{{ tx.symbol }}</td>
+                <td>{{ tx.shares }}</td>
+                <td>${{ "{:,.2f}".format(tx.total_amount) }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="text-muted">No transactions recorded yet.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

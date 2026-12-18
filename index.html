@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Stocker — Reliable Cloud Stock Trading{% endblock %}
+
+{% block content %}
+<section class="card">
+  <h1 style="margin-top: 0;">Trade and Track Stocks Reliably in the AWS Cloud</h1>
+  <p class="text-muted" style="font-size: 1.05rem; max-width: 760px;">
+    Stocker is a transparent virtual stock trading web application built on Python Flask,
+    Amazon EC2, Amazon DynamoDB, Amazon SNS, and AWS IAM. Manage your portfolio, execute
+    atomic buy/sell orders, and receive instant trade and account notifications.
+  </p>
+  <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.25rem;">
+    {% if current_user_email %}
+      <a class="btn" href="{{ url_for('dashboard') }}">Open My Portfolio</a>
+      <a class="btn btn-secondary" href="{{ url_for('market') }}">Browse Market</a>
+    {% else %}
+      <a class="btn" href="{{ url_for('register') }}">Create Free Trader Account</a>
+      <a class="btn btn-secondary" href="{{ url_for('login') }}">Log In</a>
+    {% endif %}
+  </div>
+</section>
+
+<section class="grid-2">
+  <div class="card">
+    <h2 style="margin-top: 0;">How Stocker Protects Your Orders</h2>
+    <ul>
+      <li><strong>Atomic Transactions:</strong> Buy and sell orders update cash balances, share holdings, and transaction logs together using DynamoDB <code>TransactWriteItems</code>.</li>
+      <li><strong>Instant Alerts:</strong> Account creation and trade confirmations are published to Amazon SNS without broadcasting private credentials.</li>
+      <li><strong>Least-Privilege Access:</strong> Deployed on EC2 with an IAM Instance Profile—no hardcoded AWS keys in source code.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2 style="margin-top: 0;">AWS Architecture at a Glance</h2>
+    <ul>
+      <li><strong>Compute:</strong> Amazon EC2 running Gunicorn + Flask behind Nginx HTTPS</li>
+      <li><strong>Database:</strong> Amazon DynamoDB (<code>StockerUsers</code>, <code>StockerStocks</code>, <code>StockerHoldings</code>, <code>StockerTransactions</code>)</li>
+      <li><strong>Notifications:</strong> Amazon SNS with per-user email subscription filtering</li>
+      <li><strong>Security:</strong> AWS IAM Role, Werkzeug password hashing, and CSRF protection</li>
+    </ul>
+  </div>
+</section>
+{% endblock %}
